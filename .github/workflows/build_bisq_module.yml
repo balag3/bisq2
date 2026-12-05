@@ -41,7 +41,8 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
         with:
-          # The Gradle cache steps below save and restore Gradle User Home.
+          # The Gradle cache steps below save and restore Gradle User Home. The action sets GRADLE_USER_HOME; on Windows
+          # it is not in the home directory.
           cache-provider: external
           validate-wrappers: true
 
@@ -54,8 +55,8 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
+            ${{ env.GRADLE_USER_HOME }}/caches
+            ${{ env.GRADLE_USER_HOME }}/wrapper
           key: build-gradle-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', '**/gradle/*.versions.toml') }}
           restore-keys: |
             build-gradle-${{ runner.os }}-${{ runner.arch }}-
@@ -124,6 +125,6 @@ jobs:
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
+            ${{ env.GRADLE_USER_HOME }}/caches
+            ${{ env.GRADLE_USER_HOME }}/wrapper
           key: ${{ steps.gradle-cache.outputs.cache-primary-key }}
